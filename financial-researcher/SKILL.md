@@ -36,6 +36,7 @@ This skill operates in two modes and follows the DRIVER methodology:
 │  3. [PROCESS] - Python Metrics Calculation ⭐ NEW           │
 │     ├─> Run processing.run_analysis() on raw data           │
 │     ├─> Calculate composite scores (Piotroski, Altman, etc) │
+│     ├─> Calculate Credit Risk (Synthetic Rating, Solvency)  │
 │     ├─> Generate quality flags and warnings                 │
 │     └─> Format LLM-ready context for each expert            │
 ├─────────────────────────────────────────────────────────────┤
@@ -300,6 +301,10 @@ The processing layer calculates metrics that financialdatasets.ai does NOT provi
 | **Growth** | | |
 | Sustainable Growth Rate | ROE × Retention Ratio | Lynch, Wood |
 | Trend Analysis | Accelerating/Decelerating patterns | Lynch, Wood |
+| **Credit Risk** | | |
+| Synthetic Rating | Implied rating (AAA-D) from Interest Coverage | Dalio, Burry |
+| Solvency Ratios | Net Debt/EBITDA, Interest Coverage | Dalio, Burry |
+| Liquidity Ratios | Current Ratio, Quick Ratio | Graham |
 | **Shareholder Returns** | | |
 | Total Shareholder Yield | Dividend + Buyback + Debt Paydown | Buffett |
 

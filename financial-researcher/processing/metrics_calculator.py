@@ -1157,6 +1157,9 @@ class ComprehensiveAnalysis:
     red_flags: List[str] = field(default_factory=list)
     green_flags: List[str] = field(default_factory=list)
     overall_quality_score: float = 0.0  # 0-100
+    
+    # Credit Risk
+    credit_risk: Any = None
 
 
 def aggregate_flags(analysis: ComprehensiveAnalysis) -> Tuple[List[str], List[str]]:

@@ -50,6 +50,7 @@ from .metrics_calculator import (
     aggregate_flags,
     calculate_quality_score,
 )
+from .credit_risk import CreditMetrics, calculate_credit_metrics
 
 
 @dataclass
@@ -193,6 +194,9 @@ class AnalysisResult:
                 lines.append("## ⚠️ RED FLAGS")
                 for flag in ca.red_flags:
                     lines.append(f"- {flag}")
+                if ca.credit_risk and ca.credit_risk.flags:
+                    for flag in ca.credit_risk.flags:
+                        lines.append(f"- [Credit] {flag}")
                 lines.append("")
 
             if ca.green_flags:
@@ -203,6 +207,20 @@ class AnalysisResult:
 
             # Overall Quality
             lines.append(f"## Overall Quality Score: {ca.overall_quality_score}/100")
+            
+            # Credit Risk Report
+            if ca.credit_risk:
+                cr = ca.credit_risk
+                lines.append("")
+                lines.append(f"## Credit Risk Analysis (New)")
+                lines.append(f"### Synthetic Credit Rating: {cr.synthetic_rating}")
+                lines.append(f"Interpretation: Based on interest coverage {cr.interest_coverage_ratio:.2f}x and leverage.")
+                lines.append(f"Solvency: Net Debt/EBITDA: {cr.net_debt_to_ebitda:.2f}x | Debt/Equity: {cr.debt_to_equity:.2f}")
+                lines.append(f"Liquidity: Current Ratio: {cr.current_ratio:.2f} | Quick Ratio: {cr.quick_ratio:.2f}")
+                if cr.flags:
+                    lines.append("Credit Warnings:")
+                    for f in cr.flags:
+                        lines.append(f"- {f}")
 
         return "\n".join(lines)
 
@@ -439,6 +457,9 @@ def calculate_all_metrics(company: CompanyData, wacc: float = 0.10) -> Comprehen
         earnings = [f.net_income for f in reversed(company.financials_annual)]
         analysis.earnings_trend = analyze_trend(earnings, "Earnings")
 
+    # === CREDIT RISK ===
+    analysis.credit_risk = calculate_credit_metrics(current, previous, company.price.market_cap)
+
     # === SUMMARY ===
 
     # Aggregate flags
@@ -530,6 +551,7 @@ def run_analysis(
             "altman_z_score": analysis.altman_z.value if analysis.altman_z else None,
             "beneish_m_score": analysis.beneish_m.value if analysis.beneish_m else None,
             "ohlson_o_probability": analysis.ohlson_o.value if analysis.ohlson_o else None,
+            "synthetic_credit_rating": analysis.credit_risk.synthetic_rating if analysis.credit_risk else None,
         },
         "quality_score": analysis.overall_quality_score,
         "red_flag_count": len(analysis.red_flags),
